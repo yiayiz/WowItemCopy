@@ -118,6 +118,12 @@ build.ps1               Command-line build script
 - When a combination has multiple source characters, picks the one with the most items and reports it; validates duplicate slots
 - Removed unused code files, commented-out SQL and old configuration
 
+## Version history
+
+| Version | Notes | Download |
+| --- | --- | --- |
+| [v1.10 (fix release)](https://github.com/yiayiz/WowItemCopy/releases/tag/v1.10) (latest) | First public release: fixed inverted PVE/PVP filter, bag `bag` GUID remapping, delete + insert transaction, batch inserts, data file path, `.xls` / `.xlsx` support, `async/await`, argument validation, etc. | [WowItemCopy-v1.10-win-x64.zip](https://github.com/yiayiz/WowItemCopy/releases/download/v1.10/WowItemCopy-v1.10-win-x64.zip) |
+
 ## Disclaimer
 
 This project is for learning and personal private servers only; it is not affiliated with Blizzard Entertainment / NetEase. Copying overwrites the target character's gear data — **back up your database before use**.

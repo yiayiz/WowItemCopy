@@ -118,6 +118,12 @@ build.ps1               命令行构建脚本
 - 同一组合存在多个源角色时明确选用物品最多的那个并提示；校验重复槽位
 - 清理未使用的代码文件、注释掉的 SQL 和旧配置
 
+## 版本历史
+
+| 版本 | 说明 | 下载 |
+| --- | --- | --- |
+| [v1.10（修复版）](https://github.com/yiayiz/WowItemCopy/releases/tag/v1.10)（最新） | 首个公开版本：修复 PVE/PVP 过滤反了、背包 `bag` GUID 重映射、删除 + 插入事务、批量插入、数据文件路径、`.xls` / `.xlsx` 支持、`async/await`、参数校验等 | [WowItemCopy-v1.10-win-x64.zip](https://github.com/yiayiz/WowItemCopy/releases/download/v1.10/WowItemCopy-v1.10-win-x64.zip) |
+
 ## 免责声明
 
 本项目仅用于学习交流和自己搭建的私人服务器，与暴雪娱乐 / 网易无关。复制操作会覆盖目标角色的装备数据，**使用前请先备份数据库**。
