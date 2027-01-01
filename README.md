@@ -1,133 +1,135 @@
 # WowItemCopy
 
-**中文** | [English](README.en.md)
+[![release](https://img.shields.io/github/v/release/yiayiz/WowItemCopy?label=release)](https://github.com/yiayiz/WowItemCopy/releases) [![license](https://img.shields.io/github/license/yiayiz/WowItemCopy?label=license)](LICENSE) [![downloads](https://img.shields.io/github/downloads/yiayiz/WowItemCopy/total?label=downloads)](https://github.com/yiayiz/WowItemCopy/releases) ![platform](https://img.shields.io/badge/platform-Windows-blue) ![language](https://img.shields.io/badge/language-C%23%2098.6%25%20%7C%20PowerShell%201.4%25-blue) [![code size](https://img.shields.io/github/languages/code-size/yiayiz/WowItemCopy?label=code%20size)](https://github.com/yiayiz/WowItemCopy) [![last commit](https://img.shields.io/github/last-commit/yiayiz/WowItemCopy?label=last%20commit)](https://github.com/yiayiz/WowItemCopy/commits/main)
 
-> 本工具最早可追溯到 2016 年的代码，最初用于为欣颖科技 WoW 3.3.5 服务端的机器人角色更换装备，现整理开源。
+**English** | [中文](README.zh-CN.md)
 
-魔兽世界（3.3.5 / 巫妖王之怒）角色装备复制工具：把 `RCDB.xls` 里配置好的源角色套装（装备、背包物品、附魔、宝石、随机属性等）复制到目标角色的 `character_inventory` 和 `item_instance` 两张表。
+> This tool dates back to 2016, originally written to re-equip bot characters on the Xinying Tech WoW 3.3.5 server. Now cleaned up and open-sourced.
 
-![界面](docs/images/wow.png)
+A World of Warcraft (3.3.5 / Wrath of the Lich King) character gear copy tool: copies the source character sets configured in `RCDB.xls` (equipment, bag items, enchants, gems, random properties, etc.) to the target character's `character_inventory` and `item_instance` tables.
 
-## 工具说明
+![UI](docs/images/wow.png)
 
-- 本工具用于将 80 级所有角色（含机器人）的装备替换为 PVE 或 PVP 毕业装（含宝石、附魔）。
-- 原则上适用于开源 WoW 3.3.5 **TrinityCore** 服务端。
-- 请先启动服务端，再进行加载或复制操作。
-- **单个复制**：填写角色名后点击“加载”，选择对应天赋，点击“单个复制”即可。注意：会清空目标角色的包裹。
-- **全部复制**：遍历所有 80 级角色，根据角色天赋自动替换为对应天赋的毕业装（不建议操作）。
-- 复制完成后，需要退出对应角色再重新进入才会生效；如果是机器人角色，让机器人下线再上线即可。
+## About
 
-### 关于 TrinityCore
+- Replaces the gear of all level 80 characters (including bots) with PVE or PVP best-in-slot sets (with gems and enchants).
+- In principle works with open-source WoW 3.3.5 **TrinityCore** servers.
+- Start the server before loading or copying.
+- **Single copy**: enter a character name, click "Load", pick the talent spec, then click "Single copy". Note: this clears the target character's bags.
+- **Copy all**: iterates over all level 80 characters and replaces their gear with the best-in-slot set for their talent spec (not recommended).
+- After copying, log out and back in with the character for the changes to take effect; for bot characters, take the bot offline and online again.
 
-TrinityCore 是魔兽世界领域最著名的开源服务端框架，使用 C++ 编写，采用 GPL-2.0 许可，由 TrinityCore 组织在 GitHub 上维护（仓库已有 1.1 万余 star），是同类魔兽模拟器项目中星标最多的项目。
+### About TrinityCore
 
-## 功能
+TrinityCore is the most well-known open-source server framework for World of Warcraft, written in C++ and licensed under GPL-2.0, maintained by the TrinityCore organization on GitHub (over 11,000 stars), the most starred project among WoW emulator projects.
 
-- 按 **职业 + 天赋 + PVE/PVP** 匹配源角色套装，复制到指定角色
-- 支持 **单个复制**（输入角色名）和 **全部复制**（覆盖所有 80 级角色）
-- 自动处理背包物品的 `bag` GUID 重映射（背包内物品会指向新生成的背包 GUID）
-- 删除 + 插入在同一个数据库事务中执行，失败自动回滚，不会留下半截数据
-- 单连接 + 批量插入，全部复制时只查询一次最大 ID，速度快
-- 启动时校验数据文件（列是否齐全、数值是否合法），出错会弹窗提示而不是崩溃
+## Features
 
-## 环境要求
+- Matches source character sets by **class + talent + PVE/PVP** and copies them to the target character
+- Supports **single copy** (enter a character name) and **copy all** (all level 80 characters)
+- Automatically remaps `bag` GUIDs for bag items (items inside bags point to the newly generated bag GUID)
+- Delete + insert run in a single database transaction; failures roll back automatically, leaving no partial data
+- Single connection + batch inserts; copy-all queries the max ID only once, so it is fast
+- Validates the data file at startup (required columns, valid values) and shows a dialog instead of crashing
 
-- Windows 10 / 11，.NET Framework 4.8
-- MySQL 数据库（`characters` 库，包含 `characters`、`character_inventory`、`item_instance` 表）
-- 数据文件 `RCDB.xls`（放在 `WowItemCopy.exe` 同目录；也可以用环境变量 `WOWITEMCOPY_DATA` 指定路径）
+## Requirements
 
-## 配置数据库连接
+- Windows 10 / 11, .NET Framework 4.8
+- MySQL database (`characters` database with `characters`, `character_inventory`, `item_instance` tables)
+- Data file `RCDB.xls` (next to `WowItemCopy.exe`; or set the `WOWITEMCOPY_DATA` environment variable)
 
-编辑 `WowItemCopy.exe.config`（源码里是 `WowItemCopy\app.config`）：
+## Configure the database connection
+
+Edit `WowItemCopy.exe.config` (`WowItemCopy\app.config` in the source):
 
 ```xml
 <appSettings>
-  <add key="ConnStr" value="server=127.0.0.1;port=3306;database=characters;uid=root;pwd=你的密码;charset=gbk"/>
+  <add key="ConnStr" value="server=127.0.0.1;port=3306;database=characters;uid=root;pwd=your_password;charset=gbk"/>
 </appSettings>
 ```
 
-也可以不改配置文件，直接设置环境变量 `WOWITEMCOPY_CONNSTR`（优先级更高）。
+You can also skip the config file and set the `WOWITEMCOPY_CONNSTR` environment variable (takes precedence).
 
-## 使用步骤
+## Usage
 
-1. 启动 `WowItemCopy.exe`，日志区会显示源库统计（职业数、套装数、记录数）。
-2. 输入目标角色名，点 **加载**：显示角色等级、职业，并加载该职业的三个天赋名称。
-3. 选择 **PVE / PVP** 和 **天赋**（第一 / 第二 / 第三天赋）。
-4. 点 **单个复制**：只复制当前角色；点 **全部复制**：覆盖所有 80 级角色（会二次确认）。
-5. 日志区显示每个角色的复制结果。
+1. Start `WowItemCopy.exe`; the log area shows source database statistics (classes, sets, records).
+2. Enter the target character name and click **Load**: shows level, class, and loads the three talent spec names for that class.
+3. Choose **PVE / PVP** and the **talent** (1st / 2nd / 3rd spec).
+4. Click **Single copy** to copy the current character only; click **Copy all** to overwrite all level 80 characters (asks for confirmation).
+5. The log area shows the copy result for each character.
 
-> 天赋说明：点“天赋说明”可以查看各职业 1/2/3 天赋对应的名称。
+> Talent note: click "Talent info" to see the 1/2/3 talent names for each class.
 
-## 数据文件 `RCDB.xls`
+## Data file `RCDB.xls`
 
-第一行是表头，至少需要以下列（列名不区分大小写）：
+The first row is the header; at least these columns are required (case-insensitive):
 
 `guid, itemEntry, owner_guid, creatorGuid, giftCreatorGuid, count, duration, charges, flags, enchantments, randomPropertyId, durability, playedTime, text, bag, slot, name, class, level, talent, ispvp`
 
-- 每一行是一条物品记录（物品实例 + 所属角色信息）。
-- `class` 是职业 ID（1 战士、2 圣骑士、3 猎人、4 盗贼、5 牧师、6 死亡骑士、7 萨满、8 法师、9 术士、11 德鲁伊）。
-- `talent` 是天赋序号（1 / 2 / 3），`ispvp` 是 0（PVE）或 1（PVP）。
-- 每个 `(class, talent, ispvp)` 组合对应一个源角色（`owner_guid`）；如果同一组合有多个源角色，程序会选用物品最多的那个并在结果里提示。
-- `bag` 为 0 表示直接放在背包格子里；非 0 表示放在某个背包物品里，值是该背包物品的 `guid`（复制时会自动映射成新的 GUID）。
+- Each row is one item record (item instance + owning character info).
+- `class` is the class ID (1 Warrior, 2 Paladin, 3 Hunter, 4 Rogue, 5 Priest, 6 Death Knight, 7 Shaman, 8 Mage, 9 Warlock, 11 Druid).
+- `talent` is the talent index (1 / 2 / 3); `ispvp` is 0 (PVE) or 1 (PVP).
+- Each `(class, talent, ispvp)` combination maps to one source character (`owner_guid`); if a combination has multiple source characters, the tool picks the one with the most items and reports it.
+- `bag` = 0 means the item sits directly in a bag slot; non-zero means it is inside a bag item whose `guid` is that value (remapped to a new GUID when copying).
 
-## 从源码构建
+## Build from source
 
-### 方式一：Visual Studio
+### Option 1: Visual Studio
 
-用 Visual Studio 2022 打开 `WowItemCopy.sln`（需要安装 **.NET Framework 4.8 开发包**），还原 NuGet 包后直接生成。
+Open `WowItemCopy.sln` with Visual Studio 2022 (requires the **.NET Framework 4.8 developer pack**), restore NuGet packages and build.
 
-### 方式二：命令行（只需要 .NET SDK）
+### Option 2: Command line (.NET SDK only)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-脚本会自动下载 .NET Framework 4.8 引用程序集（`Microsoft.NETFramework.ReferenceAssemblies.net48`）并编译，输出在 `WowItemCopy\bin\Release\WowItemCopy.exe`。`RCDB.xls` 会自动复制到输出目录。
+The script downloads the .NET Framework 4.8 reference assemblies (`Microsoft.NETFramework.ReferenceAssemblies.net48`) and builds; output is `WowItemCopy\bin\Release\WowItemCopy.exe`. `RCDB.xls` is copied to the output folder automatically.
 
-## 目录结构
+## Repository layout
 
 ```
 WowItemCopy.sln
-WowItemCopy/            主程序（WinForms 界面）
+WowItemCopy/            Main app (WinForms UI)
   Main.cs / Main.Designer.cs
   Program.cs
-  app.config            数据库连接字符串
-  RCDB.xls              源角色套装数据
-W.BLL/                  业务逻辑（套装筛选、GUID 映射、事务复制）
-W.DAL/                  数据访问（Dapper + MySql.Data）
-W.Common/               Excel 读取（NPOI）、字段解析
-W.Model/                实体模型
-packages/               NuGet 包（Dapper / MySql.Data / NPOI / SharpZipLib）
-docs/images/            界面截图
-build.ps1               命令行构建脚本
+  app.config            Database connection string
+  RCDB.xls              Source character set data
+W.BLL/                  Business logic (set matching, GUID remapping, transactional copy)
+W.DAL/                  Data access (Dapper + MySql.Data)
+W.Common/               Excel reading (NPOI), field parsing
+W.Model/                Entity models
+packages/               NuGet packages (Dapper / MySql.Data / NPOI / SharpZipLib)
+docs/images/            Screenshots
+build.ps1               Command-line build script
 ```
 
-## 更新记录
+## Changelog
 
-### v1.10（修复版）
+### v1.10 (fix release)
 
-- 修复 PVE/PVP 过滤条件写反的问题（之前无论选 PVE 还是 PVP 都会复制 PVP 数据）
-- “全部复制”改为使用界面上选择的 PVE/PVP 和天赋，不再固定复制 PVP + 第一天赋
-- 修复背包物品 `bag` 字段没有随新 GUID 重映射的问题，并校验背包引用是否存在
-- 删除 + 插入改为同一连接、同一事务，失败回滚；插入改为批量执行并检查结果
-- 全部复制只查询一次最大 ID、只查询 80 级角色，去掉 O(n²) 写法和无意义的等待
-- 数据文件改为从程序所在目录读取（不再依赖当前工作目录），启动加载失败会弹窗提示
-- Excel 读取支持 `.xls` / `.xlsx`（扩展名不区分大小写），校验必需列和数值合法性
-- 后台线程改为 `async/await`，不再跨线程直接操作控件，移除 `Thread.Abort()`
-- 复制前校验天赋是否已选择、角色名是否与已加载的一致
-- 同一组合存在多个源角色时明确选用物品最多的那个并提示；校验重复槽位
-- 清理未使用的代码文件、注释掉的 SQL 和旧配置
+- Fixed inverted PVE/PVP filter (previously both PVE and PVP copied PVP data)
+- "Copy all" now uses the PVE/PVP and talent selected in the UI instead of always PVP + first talent
+- Fixed bag item `bag` field not being remapped to the new GUID, and validates that the bag reference exists
+- Delete + insert now share one connection and one transaction, rolling back on failure; inserts are batched and checked
+- Copy-all queries the max ID once and only queries level 80 characters; removed O(n²) code and pointless waits
+- Data file is read from the program directory (no longer depends on the working directory); startup load failures show a dialog
+- Excel reading supports `.xls` / `.xlsx` (case-insensitive extension) and validates required columns and values
+- Background thread uses `async/await`; no cross-thread control access; removed `Thread.Abort()`
+- Validates that a talent is selected and the character name matches the loaded one before copying
+- When a combination has multiple source characters, picks the one with the most items and reports it; validates duplicate slots
+- Removed unused code files, commented-out SQL and old configuration
 
-## 版本历史
+## Version history
 
-| 版本 | 说明 | 下载 |
+| Version | Notes | Download |
 | --- | --- | --- |
-| [v1.10（修复版）](https://github.com/yiayiz/WowItemCopy/releases/tag/v1.10)（最新） | 首个公开版本：修复 PVE/PVP 过滤反了、背包 `bag` GUID 重映射、删除 + 插入事务、批量插入、数据文件路径、`.xls` / `.xlsx` 支持、`async/await`、参数校验等 | [WowItemCopy-v1.10-win-x64.zip](https://github.com/yiayiz/WowItemCopy/releases/download/v1.10/WowItemCopy-v1.10-win-x64.zip) |
+| [v1.10 (fix release)](https://github.com/yiayiz/WowItemCopy/releases/tag/v1.10) (latest) | First public release: fixed inverted PVE/PVP filter, bag `bag` GUID remapping, delete + insert transaction, batch inserts, data file path, `.xls` / `.xlsx` support, `async/await`, argument validation, etc. | [WowItemCopy-v1.10-win-x64.zip](https://github.com/yiayiz/WowItemCopy/releases/download/v1.10/WowItemCopy-v1.10-win-x64.zip) |
 
-## 免责声明
+## Disclaimer
 
-本项目仅用于学习交流和自己搭建的私人服务器，与暴雪娱乐 / 网易无关。复制操作会覆盖目标角色的装备数据，**使用前请先备份数据库**。
+This project is for learning and personal private servers only; it is not affiliated with Blizzard Entertainment / NetEase. Copying overwrites the target character's gear data — **back up your database before use**.
 
-## 许可证
+## License
 
 [MIT](LICENSE)
